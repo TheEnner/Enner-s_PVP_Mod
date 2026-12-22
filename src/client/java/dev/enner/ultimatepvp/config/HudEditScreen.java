@@ -3,6 +3,7 @@ package dev.enner.ultimatepvp.config;
 import dev.enner.ultimatepvp.UltimatePvpClient;
 import dev.enner.ultimatepvp.hud.GlassHud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -19,6 +20,13 @@ public final class HudEditScreen extends Screen {
     }
 
     @Override
+    protected void init() {
+        int buttonWidth = 100;
+        addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
+                .bounds((this.width - buttonWidth) / 2, this.height - 34, buttonWidth, 20).build());
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
@@ -27,7 +35,7 @@ public final class HudEditScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, this.width, this.height, 0xB008101A);
         graphics.text(this.font, "DRAG EACH WIDGET TO MOVE IT", this.width / 2 - 91, 18, 0xFFFFFFFF, false);
-        graphics.text(this.font, "Positions are saved automatically", this.width / 2 - 83, 32, 0xFF9DB8CC, false);
+        graphics.text(this.font, "Drag widgets with left mouse | Esc to exit", this.width / 2 - 83, 32, 0xFF9DB8CC, false);
         var config = UltimatePvpClient.config();
         for (String id : GlassHud.widgetIds()) {
             if (!config.getBoolean("hud." + id + ".enabled", true)) continue;
