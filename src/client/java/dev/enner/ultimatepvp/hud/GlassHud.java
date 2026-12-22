@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -17,7 +19,7 @@ import java.util.List;
 public final class GlassHud {
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
-    private static final List<String> WIDGETS = List.of("fps", "cps", "ping", "coordinates");
+    private static final List<String> WIDGETS = List.of("fps", "cps", "ping", "coordinates", "target");
     private static boolean wasLeftDown;
     private static boolean wasRightDown;
 
@@ -71,6 +73,7 @@ public final class GlassHud {
             case "cps" -> 42;
             case "ping" -> 76;
             case "coordinates" -> 110;
+            case "target" -> 144;
             default -> 8;
         };
     }
@@ -81,6 +84,7 @@ public final class GlassHud {
             case "cps" -> 104;
             case "ping" -> 96;
             case "coordinates" -> 142;
+            case "target" -> 180;
             default -> 100;
         };
     }
@@ -95,6 +99,7 @@ public final class GlassHud {
             case "cps" -> "CLICKS";
             case "ping" -> "PING";
             case "coordinates" -> "XYZ";
+            case "target" -> "TARGET";
             default -> id.toUpperCase();
         };
     }
@@ -105,6 +110,7 @@ public final class GlassHud {
             case "cps" -> "8 | 2";
             case "ping" -> "32ms";
             case "coordinates" -> "120 64 -240";
+            case "target" -> "Player 20 HP";
             default -> "";
         };
     }
@@ -115,6 +121,7 @@ public final class GlassHud {
             case "cps" -> LEFT_CLICKS.size() + " | " + RIGHT_CLICKS.size();
             case "ping" -> ping(client);
             case "coordinates" -> coordinates(client.player);
+            case "target" -> target(client);
             default -> "";
         };
     }
@@ -144,6 +151,16 @@ public final class GlassHud {
         if (client.getConnection() == null || client.player == null) return "--";
         PlayerInfo info = client.getConnection().getPlayerInfo(client.player.getUUID());
         return info == null ? "--" : info.getLatency() + "ms";
+    }
+
+    private static String target(Minecraft client) {
+        Entity entity = client.crosshairPickEntity;
+        if (entity == null || !entity.isAlive()) return "None";
+        String name = entity.getName().getString();
+        if (entity instanceof LivingEntity living) {
+            return name + " " + Math.round(living.getHealth()) + " HP";
+        }
+        return name;
     }
 
     private static String coordinates(LocalPlayer player) {
