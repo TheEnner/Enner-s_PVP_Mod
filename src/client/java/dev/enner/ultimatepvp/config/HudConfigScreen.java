@@ -32,7 +32,7 @@ public final class HudConfigScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button ->
                 this.minecraft.gui.setScreen(parent)
-        ).bounds(left, top + 166, buttonWidth, 20).build());
+        ).bounds(left, top + 192, buttonWidth, 20).build());
     }
 
     private void addToggle(int x, int y, String label, String key) {
