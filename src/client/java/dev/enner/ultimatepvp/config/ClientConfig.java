@@ -32,6 +32,7 @@ public final class ClientConfig {
         config.values.putIfAbsent("hud.fps.enabled", "true");
         config.values.putIfAbsent("hud.cps.enabled", "true");
         config.values.putIfAbsent("hud.ping.enabled", "true");
+        config.values.putIfAbsent("hud.coordinates.enabled", "true");
         config.save();
         return config;
     }
