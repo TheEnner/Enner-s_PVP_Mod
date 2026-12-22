@@ -119,30 +119,37 @@ public final class GlassHud {
     public static void drawWidget(GuiGraphicsExtractor graphics, String id, String value, int x, int y, boolean selected) {
         int width = widgetWidth(id);
         int height = widgetHeight();
+        int radius = 7;
 
-        // Light Liquid Glass: translucent milky surface, soft shadow and crisp specular rim.
-        // Keep the palette neutral-white; no blue/dark tint.
+        // Light Liquid Glass palette.
         int shadow = selected ? 0x26000000 : 0x18000000;
         int glass = selected ? 0xCFFFFFFF : 0xAFFFFFFF;
         int rim = selected ? 0xEFFFFFFF : 0xBFFFFFFF;
         int sheen = selected ? 0x70FFFFFF : 0x55FFFFFF;
         int lowerEdge = selected ? 0x55FFFFFF : 0x38FFFFFF;
 
-        // Soft one-pixel drop shadow.
-        graphics.fill(x + 2, y + 2, x + width - 2, y + height + 2, shadow);
-        graphics.fill(x + 1, y + 3, x + width - 1, y + height + 1, shadow);
-
-        // Rounded-looking glass silhouette, built from layered inset rectangles.
-        graphics.fill(x + 3, y, x + width - 3, y + height, glass);
-        graphics.fill(x + 1, y + 2, x + width - 1, y + height - 2, glass);
-        graphics.fill(x + 2, y + 1, x + width - 2, y + height - 1, glass);
-
-        // Bright top reflection and delicate perimeter highlights.
-        graphics.fill(x + 5, y, x + width - 5, y + 1, rim);
-        graphics.fill(x + 3, y + 1, x + width - 3, y + 2, sheen);
-        graphics.fill(x + 1, y + 4, x + 2, y + height - 4, 0x66FFFFFF);
-        graphics.fill(x + width - 2, y + 4, x + width - 1, y + height - 4, 0x44FFFFFF);
-        graphics.fill(x + 5, y + height - 1, x + width - 5, y + height, lowerEdge);
+        // Rounded shadow and glass body, drawn as horizontal spans for clean pixel-rounded corners.
+        for (int row = 0; row < height; row++) {
+            int inset = row < radius
+                    ? radius - (int) Math.floor(Math.sqrt(radius * radius - (radius - row) * (radius - row)))
+                    : row >= height - radius
+                    ? radius - (int) Math.floor(Math.sqrt(radius * radius - (row - (height - radius - 1)) * (row - (height - radius - 1))))
+                    : 0;
+            int left = x + inset;
+            int right = x + width - inset;
+            graphics.fill(left + 1, y + row + 2, right - 1, y + row + 3, shadow);
+            graphics.fill(left, y + row, right, y + row + 1, glass);
+            if (row <= 2) {
+                graphics.fill(left + 2, y + row, right - 2, y + row + 1, row == 0 ? rim : sheen);
+            }
+            if (row == height - 1) {
+                graphics.fill(left + 3, y + row, right - 3, y + row + 1, lowerEdge);
+            }
+            if (inset <= 1 && row > 3 && row < height - 4) {
+                graphics.fill(left, y + row, left + 1, y + row + 1, 0x66FFFFFF);
+                graphics.fill(right - 1, y + row, right, y + row + 1, 0x44FFFFFF);
+            }
+        }
 
         var font = Minecraft.getInstance().font;
         graphics.text(font, widgetLabel(id), x + 7, y + 8, 0xFF59616A, false);
