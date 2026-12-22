@@ -2,6 +2,7 @@ package dev.enner.ultimatepvp;
 
 import dev.enner.ultimatepvp.compat.ModCompatibility;
 import dev.enner.ultimatepvp.config.ClientConfig;
+import dev.enner.ultimatepvp.hud.GlassHud;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,7 @@ public final class UltimatePvpClient implements ClientModInitializer {
     public void onInitializeClient() {
         config = ClientConfig.load();
         ModCompatibility.logDetectedMods();
+        GlassHud.register();
         LOGGER.info("Ultimate PvP Client initialized.");
     }
 
