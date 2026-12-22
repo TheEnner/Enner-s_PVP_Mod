@@ -19,6 +19,29 @@ public final class GlassHud {
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static final List<String> WIDGETS = List.of("fps", "cps", "ping", "coordinates", "target");
+    private static final String[] THEME_NAMES = {
+            "Liquid Glass Light", "Liquid Glass Dark", "Frosted Milk", "Luxury Gold",
+            "Platinum", "Pastel Dream", "Arctic Ice", "Emerald", "Amber", "Monochrome",
+            "Holographic", "Cyber Neon", "Liquid Chrome", "Vanilla Cream", "Outline Vector"
+    };
+    // RGB values: surface, label, value, accent. Alpha is applied separately.
+    private static final int[][] THEMES = {
+            {0xFFFFFF, 0x59616A, 0x20252B, 0xFFFFFF},
+            {0x20242B, 0xB7C0CC, 0xFFFFFF, 0x9CAFC5},
+            {0xF5F5F0, 0x74746F, 0x292925, 0xFFFFFF},
+            {0xFFF9EF, 0x8B7655, 0x40331F, 0xC6A15B},
+            {0xE7EBEF, 0x65717D, 0x26313B, 0xB8C2CC},
+            {0xF5EFFF, 0x88758F, 0x3D3048, 0xD5A9E8},
+            {0xEAF8FF, 0x63899E, 0x19394A, 0x8EDBFA},
+            {0xE9F7EF, 0x56816A, 0x1D4530, 0x65C58A},
+            {0xFFF2DF, 0x9A7045, 0x4A2D13, 0xE8A34D},
+            {0xF0F0F0, 0x666666, 0x171717, 0xA0A0A0},
+            {0xEAFBFF, 0x527F91, 0x183A4A, 0x62DFF5},
+            {0x21182F, 0xC5A8E8, 0xFFFFFF, 0xD66BFF},
+            {0xE8E9EB, 0x62666D, 0x202328, 0xAEB5C0},
+            {0xFFF8EA, 0x897B64, 0x403726, 0xD8C39C},
+            {0xFFFFFF, 0x52606D, 0x17212B, 0x637D91}
+    };
 
     private GlassHud() {}
 
@@ -53,8 +76,12 @@ public final class GlassHud {
         trim(RIGHT_CLICKS, now);
     }
 
-    public static List<String> widgetIds() {
-        return WIDGETS;
+    public static List<String> widgetIds() { return WIDGETS; }
+
+    public static String[] themeNames() { return THEME_NAMES.clone(); }
+
+    public static String themeName(int index) {
+        return THEME_NAMES[clamp(index, 0, THEME_NAMES.length - 1)];
     }
 
     public static int defaultY(String id) {
@@ -84,9 +111,7 @@ public final class GlassHud {
         return base * scale * individualScale / 10000;
     }
 
-    public static int widgetHeight() {
-        return 24;
-    }
+    public static int widgetHeight() { return 24; }
 
     public static int widgetHeight(String id) {
         ClientConfig config = UltimatePvpClient.config();
@@ -136,20 +161,21 @@ public final class GlassHud {
         ClientConfig config = UltimatePvpClient.config();
         int width = widgetWidth(id);
         int height = widgetHeight(id);
-        int radius = config == null ? 7 : clamp(config.getInt("hud.radius", 7), 0, 12);
-        int opacity = config == null ? 68 : clamp(config.getInt("hud.opacity", 68), 35, 95);
-        boolean warmTint = config != null && config.getInt("hud.tint", 0) == 1;
-        int base = warmTint ? 0xFFF9F6EF : 0xFFFFFFFF;
+        int radius = config == null ? 10 : clamp(config.getInt("hud.radius", 10), 0, 12);
+        int opacity = config == null ? 72 : clamp(config.getInt("hud.opacity", 72), 20, 100);
+        int themeIndex = config == null ? 0 : clamp(config.getInt("hud.theme", 0), 0, THEMES.length - 1);
+        int[] theme = THEMES[themeIndex];
+        int surface = theme[0];
+        if (themeIndex == 0 && config != null && config.getInt("hud.tint", 0) == 1) surface = 0xF9F6EF;
+        boolean outline = themeIndex == 14;
         int alpha = opacity * 255 / 100;
+        int bodyAlpha = outline ? Math.max(8, alpha / 7) : alpha;
+        int shadow = selected ? 0x30000000 : 0x18000000;
+        int glass = (bodyAlpha << 24) | surface;
+        int edge = ((Math.min(255, bodyAlpha + (outline ? 80 : 35))) << 24) | theme[3];
+        int sheen = ((Math.min(255, bodyAlpha / 2 + 34)) << 24) | 0xFFFFFF;
 
-        // Light Liquid Glass palette, with user-adjustable opacity and tint.
-        int shadow = selected ? 0x26000000 : 0x18000000;
-        int glass = (alpha << 24) | (base & 0x00FFFFFF);
-        int rim = ((Math.min(255, alpha + 24)) << 24) | (base & 0x00FFFFFF);
-        int sheen = ((Math.min(255, alpha / 2 + 32)) << 24) | (base & 0x00FFFFFF);
-        int lowerEdge = ((Math.min(255, alpha / 3 + 24)) << 24) | (base & 0x00FFFFFF);
-
-        // Rounded shadow and glass body, drawn as horizontal spans for clean pixel-rounded corners.
+        // Smooth-looking rounded silhouette, subtle rim, highlight and theme accent.
         for (int row = 0; row < height; row++) {
             int safeRadius = Math.min(radius, Math.min(width / 2, height / 2));
             int inset = safeRadius > 0 && row < safeRadius
@@ -161,23 +187,24 @@ public final class GlassHud {
             int right = x + width - inset;
             graphics.fill(left + 1, y + row + 2, right - 1, y + row + 3, shadow);
             graphics.fill(left, y + row, right, y + row + 1, glass);
-            if (row <= 2) {
-                graphics.fill(left + 2, y + row, right - 2, y + row + 1, row == 0 ? rim : sheen);
+            if (row == 0 || row == height - 1 || inset <= 1) {
+                graphics.fill(left, y + row, right, y + row + 1, edge);
             }
-            if (row == height - 1) {
-                graphics.fill(left + 3, y + row, right - 3, y + row + 1, lowerEdge);
-            }
-            if (inset <= 1 && row > 3 && row < height - 4) {
-                graphics.fill(left, y + row, left + 1, y + row + 1, 0x66FFFFFF);
-                graphics.fill(right - 1, y + row, right, y + row + 1, 0x44FFFFFF);
+            if (!outline && row <= 2) {
+                graphics.fill(left + 2, y + row, right - 2, y + row + 1, row == 0 ? edge : sheen);
             }
         }
+        int accentAlpha = outline ? 0xDD : 0xB0;
+        int accent = (accentAlpha << 24) | theme[3];
+        graphics.fill(x + 4, y + Math.max(5, height / 4), x + 6, y + height - Math.max(5, height / 4), accent);
 
         var font = Minecraft.getInstance().font;
         int textY = y + Math.max(2, (height - 9) / 2);
-        graphics.text(font, widgetLabel(id), x + 7, textY, 0xFF59616A, false);
-        int valueX = x + 12 + font.width(widgetLabel(id));
-        graphics.text(font, value, valueX, textY, 0xFF20252B, false);
+        int labelColor = 0xFF000000 | theme[1];
+        int valueColor = 0xFF000000 | theme[2];
+        graphics.text(font, widgetLabel(id), x + 10, textY, labelColor, false);
+        int valueX = x + 15 + font.width(widgetLabel(id));
+        graphics.text(font, value, valueX, textY, valueColor, false);
     }
 
     private static String cpsValue() {
@@ -188,9 +215,7 @@ public final class GlassHud {
     }
 
     private static void trim(Deque<Long> clicks, long now) {
-        while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000L) {
-            clicks.removeFirst();
-        }
+        while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000L) clicks.removeFirst();
     }
 
     private static String ping(Minecraft client) {
@@ -203,9 +228,7 @@ public final class GlassHud {
         Entity entity = client.crosshairPickEntity;
         if (entity == null || !entity.isAlive()) return "None";
         String name = entity.getName().getString();
-        if (entity instanceof LivingEntity living) {
-            return name + " " + Math.round(living.getHealth()) + " HP";
-        }
+        if (entity instanceof LivingEntity living) return name + " " + Math.round(living.getHealth()) + " HP";
         return name;
     }
 
