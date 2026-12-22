@@ -2,6 +2,7 @@ package dev.enner.ultimatepvp.hud;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
@@ -23,11 +24,11 @@ public final class GlassHud {
     public static void register() {
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("ultimatepvp", "glass_hud"),
-                (graphics, deltaTracker) -> render()
+                (graphics, deltaTracker) -> render(graphics)
         );
     }
 
-    private static void render() {
+    private static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null || client.options.hideGui) return;
 
