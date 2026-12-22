@@ -25,7 +25,7 @@ public final class HudConfigScreen extends Screen {
         addToggle(left, top + 104, "Coordinates", "hud.coordinates.enabled");
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button ->
-                this.minecraft.setScreen(parent)
+                this.minecraft.gui.setScreen(parent)
         ).bounds(left, top + 140, buttonWidth, 20).build());
     }
 
@@ -44,7 +44,7 @@ public final class HudConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(parent);
+        this.minecraft.gui.setScreen(parent);
     }
 
     private static final class UltimatePvpConfigAccess {
