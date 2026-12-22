@@ -119,16 +119,35 @@ public final class GlassHud {
     public static void drawWidget(GuiGraphicsExtractor graphics, String id, String value, int x, int y, boolean selected) {
         int width = widgetWidth(id);
         int height = widgetHeight();
-        int background = selected ? 0xE02B6688 : 0xB8121B2A;
-        graphics.fill(x + 2, y, x + width - 2, y + height, background);
-        graphics.fill(x, y + 2, x + width, y + height - 2, background);
-        graphics.fill(x + 4, y + 1, x + width - 4, y + 2, 0x66FFFFFF);
-        graphics.fill(x + 1, y + 4, x + 2, y + height - 4, 0x44FFFFFF);
-        graphics.fill(x + 4, y + height - 2, x + width - 4, y + height - 1, 0x4426C6F5);
+
+        // Light Liquid Glass: translucent milky surface, soft shadow and crisp specular rim.
+        // Keep the palette neutral-white; no blue/dark tint.
+        int shadow = selected ? 0x26000000 : 0x18000000;
+        int glass = selected ? 0xCFFFFFFF : 0xAFFFFFFF;
+        int rim = selected ? 0xEFFFFFFF : 0xBFFFFFFF;
+        int sheen = selected ? 0x70FFFFFF : 0x55FFFFFF;
+        int lowerEdge = selected ? 0x55FFFFFF : 0x38FFFFFF;
+
+        // Soft one-pixel drop shadow.
+        graphics.fill(x + 2, y + 2, x + width - 2, y + height + 2, shadow);
+        graphics.fill(x + 1, y + 3, x + width - 1, y + height + 1, shadow);
+
+        // Rounded-looking glass silhouette, built from layered inset rectangles.
+        graphics.fill(x + 3, y, x + width - 3, y + height, glass);
+        graphics.fill(x + 1, y + 2, x + width - 1, y + height - 2, glass);
+        graphics.fill(x + 2, y + 1, x + width - 2, y + height - 1, glass);
+
+        // Bright top reflection and delicate perimeter highlights.
+        graphics.fill(x + 5, y, x + width - 5, y + 1, rim);
+        graphics.fill(x + 3, y + 1, x + width - 3, y + 2, sheen);
+        graphics.fill(x + 1, y + 4, x + 2, y + height - 4, 0x66FFFFFF);
+        graphics.fill(x + width - 2, y + 4, x + width - 1, y + height - 4, 0x44FFFFFF);
+        graphics.fill(x + 5, y + height - 1, x + width - 5, y + height, lowerEdge);
+
         var font = Minecraft.getInstance().font;
-        graphics.text(font, widgetLabel(id), x + 7, y + 8, 0xFF9DB8CC, false);
+        graphics.text(font, widgetLabel(id), x + 7, y + 8, 0xFF59616A, false);
         int valueX = x + 12 + font.width(widgetLabel(id));
-        graphics.text(font, value, valueX, y + 8, 0xFFFFFFFF, false);
+        graphics.text(font, value, valueX, y + 8, 0xFF20252B, false);
     }
 
     private static String cpsValue() {
