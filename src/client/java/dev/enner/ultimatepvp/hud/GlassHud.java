@@ -36,8 +36,10 @@ public final class GlassHud {
         ClientConfig config = UltimatePvpClient.config();
         if (config == null || !config.getBoolean("hud.enabled", true)) return;
 
-        long now = System.currentTimeMillis();
-        updateClicks(now);
+        boolean showCps = config.getBoolean("hud.cps.enabled", true);
+        if (showCps) {
+            updateClicks(System.currentTimeMillis());
+        }
         for (String id : WIDGETS) {
             if (!config.getBoolean("hud." + id + ".enabled", true)) continue;
             int x = config.getInt("hud." + id + ".x", 8);
