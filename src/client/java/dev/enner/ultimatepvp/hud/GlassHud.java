@@ -79,11 +79,20 @@ public final class GlassHud {
         };
         ClientConfig config = UltimatePvpClient.config();
         int scale = config == null ? 100 : clamp(config.getInt("hud.width", 100), 80, 140);
-        return base * scale / 100;
+        int individualScale = config == null ? 100
+                : clamp(config.getInt("hud." + id + ".scale", 100), 80, 150);
+        return base * scale * individualScale / 10000;
     }
 
     public static int widgetHeight() {
         return 24;
+    }
+
+    public static int widgetHeight(String id) {
+        ClientConfig config = UltimatePvpClient.config();
+        int scale = config == null ? 100
+                : clamp(config.getInt("hud." + id + ".scale", 100), 80, 150);
+        return Math.max(19, 24 * scale / 100);
     }
 
     private static int clamp(int value, int min, int max) {
@@ -126,7 +135,7 @@ public final class GlassHud {
     public static void drawWidget(GuiGraphicsExtractor graphics, String id, String value, int x, int y, boolean selected) {
         ClientConfig config = UltimatePvpClient.config();
         int width = widgetWidth(id);
-        int height = widgetHeight();
+        int height = widgetHeight(id);
         int radius = config == null ? 7 : clamp(config.getInt("hud.radius", 7), 0, 12);
         int opacity = config == null ? 68 : clamp(config.getInt("hud.opacity", 68), 35, 95);
         boolean warmTint = config != null && config.getInt("hud.tint", 0) == 1;
@@ -165,9 +174,10 @@ public final class GlassHud {
         }
 
         var font = Minecraft.getInstance().font;
-        graphics.text(font, widgetLabel(id), x + 7, y + 8, 0xFF59616A, false);
+        int textY = y + Math.max(2, (height - 9) / 2);
+        graphics.text(font, widgetLabel(id), x + 7, textY, 0xFF59616A, false);
         int valueX = x + 12 + font.width(widgetLabel(id));
-        graphics.text(font, value, valueX, y + 8, 0xFF20252B, false);
+        graphics.text(font, value, valueX, textY, 0xFF20252B, false);
     }
 
     private static String cpsValue() {
