@@ -33,6 +33,14 @@ public final class ClientConfig {
         config.values.putIfAbsent("hud.cps.enabled", "true");
         config.values.putIfAbsent("hud.ping.enabled", "true");
         config.values.putIfAbsent("hud.coordinates.enabled", "true");
+        config.values.putIfAbsent("hud.fps.x", "8");
+        config.values.putIfAbsent("hud.fps.y", "8");
+        config.values.putIfAbsent("hud.cps.x", "8");
+        config.values.putIfAbsent("hud.cps.y", "42");
+        config.values.putIfAbsent("hud.ping.x", "8");
+        config.values.putIfAbsent("hud.ping.y", "76");
+        config.values.putIfAbsent("hud.coordinates.x", "8");
+        config.values.putIfAbsent("hud.coordinates.y", "110");
         config.save();
         return config;
     }
@@ -41,12 +49,25 @@ public final class ClientConfig {
         return Boolean.parseBoolean(values.getProperty(key, Boolean.toString(fallback)));
     }
 
+    public int getInt(String key, int fallback) {
+        try {
+            return Integer.parseInt(values.getProperty(key, Integer.toString(fallback)));
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
     public String getString(String key, String fallback) {
         return values.getProperty(key, fallback);
     }
 
     public void setBoolean(String key, boolean value) {
         values.setProperty(key, Boolean.toString(value));
+        save();
+    }
+
+    public void setInt(String key, int value) {
+        values.setProperty(key, Integer.toString(value));
         save();
     }
 
