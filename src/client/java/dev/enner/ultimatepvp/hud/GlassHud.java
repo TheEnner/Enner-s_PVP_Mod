@@ -187,8 +187,11 @@ public final class GlassHud {
             int right = x + width - inset;
             graphics.fill(left + 1, y + row + 2, right - 1, y + row + 3, shadow);
             graphics.fill(left, y + row, right, y + row + 1, glass);
-            if (row == 0 || row == height - 1 || inset <= 1) {
+            if (row == 0 || row == height - 1) {
                 graphics.fill(left, y + row, right, y + row + 1, edge);
+            } else {
+                graphics.fill(left, y + row, left + 1, y + row + 1, edge);
+                graphics.fill(right - 1, y + row, right, y + row + 1, edge);
             }
             if (!outline && row <= 2) {
                 graphics.fill(left + 2, y + row, right - 2, y + row + 1, row == 0 ? edge : sheen);
