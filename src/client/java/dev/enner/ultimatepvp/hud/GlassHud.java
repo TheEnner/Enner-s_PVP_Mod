@@ -10,7 +10,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -20,8 +19,6 @@ public final class GlassHud {
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static final List<String> WIDGETS = List.of("fps", "cps", "ping", "coordinates", "target");
-    private static boolean wasLeftDown;
-    private static boolean wasRightDown;
 
     private GlassHud() {}
 
@@ -38,10 +35,6 @@ public final class GlassHud {
         ClientConfig config = UltimatePvpClient.config();
         if (config == null || !config.getBoolean("hud.enabled", true)) return;
 
-        boolean showCps = config.getBoolean("hud.cps.enabled", true);
-        if (showCps) {
-            updateClicks(System.currentTimeMillis());
-        }
         for (String id : WIDGETS) {
             if (!config.getBoolean("hud." + id + ".enabled", true)) continue;
             int x = config.getInt("hud." + id + ".x", 8);
@@ -50,15 +43,12 @@ public final class GlassHud {
         }
     }
 
-    private static void updateClicks(long now) {
-        Minecraft client = Minecraft.getInstance();
-        long window = client.getWindow().handle();
-        boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
-        boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
-        if (leftDown && !wasLeftDown) LEFT_CLICKS.addLast(now);
-        if (rightDown && !wasRightDown) RIGHT_CLICKS.addLast(now);
-        wasLeftDown = leftDown;
-        wasRightDown = rightDown;
+    public static void recordMouseClick(int button) {
+        ClientConfig config = UltimatePvpClient.config();
+        if (config == null || !config.getBoolean("hud.cps.enabled", true)) return;
+        long now = System.currentTimeMillis();
+        if (button == 0) LEFT_CLICKS.addLast(now);
+        else if (button == 1) RIGHT_CLICKS.addLast(now);
         trim(LEFT_CLICKS, now);
         trim(RIGHT_CLICKS, now);
     }
@@ -118,7 +108,7 @@ public final class GlassHud {
     private static String value(Minecraft client, String id) {
         return switch (id) {
             case "fps" -> Integer.toString(client.getFps());
-            case "cps" -> LEFT_CLICKS.size() + " | " + RIGHT_CLICKS.size();
+            case "cps" -> cpsValue();
             case "ping" -> ping(client);
             case "coordinates" -> coordinates(client.player);
             case "target" -> target(client);
@@ -139,6 +129,13 @@ public final class GlassHud {
         graphics.text(font, widgetLabel(id), x + 7, y + 8, 0xFF9DB8CC, false);
         int valueX = x + 12 + font.width(widgetLabel(id));
         graphics.text(font, value, valueX, y + 8, 0xFFFFFFFF, false);
+    }
+
+    private static String cpsValue() {
+        long now = System.currentTimeMillis();
+        trim(LEFT_CLICKS, now);
+        trim(RIGHT_CLICKS, now);
+        return LEFT_CLICKS.size() + " | " + RIGHT_CLICKS.size();
     }
 
     private static void trim(Deque<Long> clicks, long now) {
