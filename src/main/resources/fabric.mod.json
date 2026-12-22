@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ultimatepvp",
+  "version": "${version}",
+  "name": "Ultimate PvP Client",
+  "description": "A modular, compatibility-first PvP HUD and client utility mod.",
+  "authors": ["TheEnner"],
+  "contact": { "sources": "https://github.com/TheEnner/Enner-s_PVP_Mod" },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.enner.ultimatepvp.UltimatePvpClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
