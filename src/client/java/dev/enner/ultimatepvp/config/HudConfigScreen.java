@@ -1,0 +1,59 @@
+package dev.enner.ultimatepvp.config;
+
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+public final class HudConfigScreen extends Screen {
+    private final Screen parent;
+
+    public HudConfigScreen(Screen parent) {
+        super(Component.literal("Ultimate PvP Settings"));
+        this.parent = parent;
+    }
+
+    @Override
+    protected void init() {
+        int buttonWidth = 220;
+        int left = (this.width - buttonWidth) / 2;
+        int top = this.height / 4;
+
+        addToggle(left, top, "HUD", "hud.enabled");
+        addToggle(left, top + 26, "FPS", "hud.fps.enabled");
+        addToggle(left, top + 52, "CPS", "hud.cps.enabled");
+        addToggle(left, top + 78, "Ping", "hud.ping.enabled");
+        addToggle(left, top + 104, "Coordinates", "hud.coordinates.enabled");
+
+        addRenderableWidget(Button.builder(Component.literal("Done"), button ->
+                this.minecraft.setScreen(parent)
+        ).bounds(left, top + 140, buttonWidth, 20).build());
+    }
+
+    private void addToggle(int x, int y, String label, String key) {
+        boolean enabled = UltimatePvpConfigAccess.get(key);
+        addRenderableWidget(Button.builder(toggleText(label, enabled), button -> {
+            boolean next = !UltimatePvpConfigAccess.get(key);
+            UltimatePvpConfigAccess.set(key, next);
+            button.setMessage(toggleText(label, next));
+        }).bounds(x, y, 220, 20).build());
+    }
+
+    private static Component toggleText(String label, boolean enabled) {
+        return Component.literal(label + ": " + (enabled ? "ON" : "OFF"));
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.setScreen(parent);
+    }
+
+    private static final class UltimatePvpConfigAccess {
+        private static boolean get(String key) {
+            return dev.enner.ultimatepvp.UltimatePvpClient.config().getBoolean(key, true);
+        }
+
+        private static void set(String key, boolean value) {
+            dev.enner.ultimatepvp.UltimatePvpClient.config().setBoolean(key, value);
+        }
+    }
+}
