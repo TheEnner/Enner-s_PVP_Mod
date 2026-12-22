@@ -22,7 +22,7 @@ FPS/CPS/ping HUD, keystrokes, coordinates, armor and potion timers, target HUD,
 combo and hit feedback, configurable GUI, HUD editor and profiles.
 
 ## Build
-Requires JDK 25 and Gradle 9.7.1. Run `gradle build`.
+Requires JDK 25 and Gradle 9.9.0 (used by CI). Run `gradle build`.
 The JAR is generated in `build/libs/`.
 
 This is the initial project foundation, not a claim that all planned features
