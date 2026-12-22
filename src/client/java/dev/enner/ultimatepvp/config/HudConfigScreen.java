@@ -24,10 +24,11 @@ public final class HudConfigScreen extends Screen {
         addToggle(left, top + 52, "CPS", "hud.cps.enabled");
         addToggle(left, top + 78, "Ping", "hud.ping.enabled");
         addToggle(left, top + 104, "Coordinates", "hud.coordinates.enabled");
+        addToggle(left, top + 130, "Target HUD", "hud.target.enabled");
 
         addRenderableWidget(Button.builder(Component.literal("Edit HUD Layout"), button ->
                 this.minecraft.gui.setScreen(new HudEditScreen(this))
-        ).bounds(left, top + 140, buttonWidth, 20).build());
+        ).bounds(left, top + 166, buttonWidth, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button ->
                 this.minecraft.gui.setScreen(parent)
