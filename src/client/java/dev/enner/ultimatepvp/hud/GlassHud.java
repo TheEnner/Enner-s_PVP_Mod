@@ -69,7 +69,7 @@ public final class GlassHud {
     }
 
     public static int widgetWidth(String id) {
-        return switch (id) {
+        int base = switch (id) {
             case "fps" -> 86;
             case "cps" -> 104;
             case "ping" -> 96;
@@ -77,10 +77,17 @@ public final class GlassHud {
             case "target" -> 180;
             default -> 100;
         };
+        ClientConfig config = UltimatePvpClient.config();
+        int scale = config == null ? 100 : clamp(config.getInt("hud.width", 100), 80, 140);
+        return base * scale / 100;
     }
 
     public static int widgetHeight() {
         return 24;
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     public static String widgetLabel(String id) {
@@ -117,23 +124,29 @@ public final class GlassHud {
     }
 
     public static void drawWidget(GuiGraphicsExtractor graphics, String id, String value, int x, int y, boolean selected) {
+        ClientConfig config = UltimatePvpClient.config();
         int width = widgetWidth(id);
         int height = widgetHeight();
-        int radius = 7;
+        int radius = config == null ? 7 : clamp(config.getInt("hud.radius", 7), 0, 12);
+        int opacity = config == null ? 68 : clamp(config.getInt("hud.opacity", 68), 35, 95);
+        boolean warmTint = config != null && config.getInt("hud.tint", 0) == 1;
+        int base = warmTint ? 0xFFF9F6EF : 0xFFFFFFFF;
+        int alpha = opacity * 255 / 100;
 
-        // Light Liquid Glass palette.
+        // Light Liquid Glass palette, with user-adjustable opacity and tint.
         int shadow = selected ? 0x26000000 : 0x18000000;
-        int glass = selected ? 0xCFFFFFFF : 0xAFFFFFFF;
-        int rim = selected ? 0xEFFFFFFF : 0xBFFFFFFF;
-        int sheen = selected ? 0x70FFFFFF : 0x55FFFFFF;
-        int lowerEdge = selected ? 0x55FFFFFF : 0x38FFFFFF;
+        int glass = (alpha << 24) | (base & 0x00FFFFFF);
+        int rim = ((Math.min(255, alpha + 24)) << 24) | (base & 0x00FFFFFF);
+        int sheen = ((Math.min(255, alpha / 2 + 32)) << 24) | (base & 0x00FFFFFF);
+        int lowerEdge = ((Math.min(255, alpha / 3 + 24)) << 24) | (base & 0x00FFFFFF);
 
         // Rounded shadow and glass body, drawn as horizontal spans for clean pixel-rounded corners.
         for (int row = 0; row < height; row++) {
-            int inset = row < radius
-                    ? radius - (int) Math.floor(Math.sqrt(radius * radius - (radius - row) * (radius - row)))
-                    : row >= height - radius
-                    ? radius - (int) Math.floor(Math.sqrt(radius * radius - (row - (height - radius - 1)) * (row - (height - radius - 1))))
+            int safeRadius = Math.min(radius, Math.min(width / 2, height / 2));
+            int inset = safeRadius > 0 && row < safeRadius
+                    ? safeRadius - (int) Math.floor(Math.sqrt(safeRadius * safeRadius - (safeRadius - row) * (safeRadius - row)))
+                    : safeRadius > 0 && row >= height - safeRadius
+                    ? safeRadius - (int) Math.floor(Math.sqrt(safeRadius * safeRadius - (row - (height - safeRadius - 1)) * (row - (height - safeRadius - 1))))
                     : 0;
             int left = x + inset;
             int right = x + width - inset;
