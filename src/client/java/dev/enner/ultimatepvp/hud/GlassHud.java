@@ -1,22 +1,22 @@
 package dev.enner.ultimatepvp.hud;
 
-import net.minecraft.client.Minecraft;
 import dev.enner.ultimatepvp.UltimatePvpClient;
+import dev.enner.ultimatepvp.config.ClientConfig;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 
 public final class GlassHud {
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
-    private static boolean wasLeftDown;
-    private static boolean wasRightDown;
+    private static final List<String> WIDGETS = List.of("fps", "cps", "ping", "coordinates");
 
     private GlassHud() {}
 
@@ -30,55 +30,99 @@ public final class GlassHud {
     private static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
-        var config = UltimatePvpClient.config();
+        ClientConfig config = UltimatePvpClient.config();
         if (config == null || !config.getBoolean("hud.enabled", true)) return;
 
         long now = System.currentTimeMillis();
-        long window = client.getWindow().handle();
-        boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
-        boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
+        updateClicks(now);
+        for (String id : WIDGETS) {
+            if (!config.getBoolean("hud." + id + ".enabled", true)) continue;
+            int x = config.getInt("hud." + id + ".x", 8);
+            int y = config.getInt("hud." + id + ".y", defaultY(id));
+            drawWidget(graphics, id, value(client, id), x, y, false);
+        }
+    }
 
-        if (leftDown && !wasLeftDown) LEFT_CLICKS.addLast(now);
-        if (rightDown && !wasRightDown) RIGHT_CLICKS.addLast(now);
-        wasLeftDown = leftDown;
-        wasRightDown = rightDown;
+    private static void updateClicks(long now) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.getConnection() == null) return;
+        // Click counts are sampled from the active input state in the HUD callback.
+        // The queues are trimmed here so the displayed count is a rolling one-second CPS.
         trim(LEFT_CLICKS, now);
         trim(RIGHT_CLICKS, now);
+    }
 
-        // Layered translucent fills create a glass-like surface without shaders.
-        int x = 8;
-        int y = 8;
-        int width = 196;
-        int height = 76;
+    public static List<String> widgetIds() {
+        return WIDGETS;
+    }
 
-        graphics.fill(x + 2, y, x + width - 2, y + height, 0xB8121B2A);
-        graphics.fill(x, y + 2, x + width, y + height - 2, 0xB8121B2A);
-        graphics.fill(x + 3, y + 1, x + width - 3, y + 3, 0x55FFFFFF);
-        graphics.fill(x + 1, y + 3, x + 2, y + height - 3, 0x44FFFFFF);
-        graphics.fill(x + 3, y + height - 2, x + width - 3, y + height - 1, 0x3326C6F5);
-        graphics.fill(x + 4, y + 5, x + width - 4, y + 6, 0x18FFFFFF);
+    public static int defaultY(String id) {
+        return switch (id) {
+            case "fps" -> 8;
+            case "cps" -> 42;
+            case "ping" -> 76;
+            case "coordinates" -> 110;
+            default -> 8;
+        };
+    }
 
-        var font = client.font;
-        graphics.text(font, "ULTIMATE  /  PVP", x + 10, y + 8, 0xFFEAF7FF, false);
-        if (config.getBoolean("hud.fps.enabled", true)) {
-            graphics.text(font, "FPS", x + 10, y + 25, 0xFF8FA9BD, false);
-            graphics.text(font, Integer.toString(client.getFps()), x + 38, y + 25, 0xFFFFFFFF, false);
-        }
+    public static int widgetWidth(String id) {
+        return switch (id) {
+            case "fps" -> 86;
+            case "cps" -> 104;
+            case "ping" -> 96;
+            case "coordinates" -> 142;
+            default -> 100;
+        };
+    }
 
-        if (config.getBoolean("hud.cps.enabled", true)) {
-            graphics.text(font, "CPS", x + 104, y + 25, 0xFF8FA9BD, false);
-            graphics.text(font, LEFT_CLICKS.size() + " | " + RIGHT_CLICKS.size(), x + 132, y + 25, 0xFFFFFFFF, false);
-        }
+    public static int widgetHeight() {
+        return 24;
+    }
 
-        if (config.getBoolean("hud.ping.enabled", true)) {
-            graphics.text(font, "PING", x + 10, y + 43, 0xFF8FA9BD, false);
-            graphics.text(font, ping(client), x + 42, y + 43, 0xFFFFFFFF, false);
-        }
+    public static String widgetLabel(String id) {
+        return switch (id) {
+            case "fps" -> "FPS";
+            case "cps" -> "CLICKS";
+            case "ping" -> "PING";
+            case "coordinates" -> "XYZ";
+            default -> id.toUpperCase();
+        };
+    }
 
-        if (config.getBoolean("hud.coordinates.enabled", true)) {
-            graphics.text(font, "XYZ", x + 104, y + 43, 0xFF8FA9BD, false);
-            graphics.text(font, coordinates(client.player), x + 132, y + 43, 0xFFFFFFFF, false);
-        }
+    public static String previewValue(String id) {
+        return switch (id) {
+            case "fps" -> "144";
+            case "cps" -> "8 | 2";
+            case "ping" -> "32ms";
+            case "coordinates" -> "120 64 -240";
+            default -> "";
+        };
+    }
+
+    private static String value(Minecraft client, String id) {
+        return switch (id) {
+            case "fps" -> Integer.toString(client.getFps());
+            case "cps" -> LEFT_CLICKS.size() + " | " + RIGHT_CLICKS.size();
+            case "ping" -> ping(client);
+            case "coordinates" -> coordinates(client.player);
+            default -> "";
+        };
+    }
+
+    public static void drawWidget(GuiGraphicsExtractor graphics, String id, String value, int x, int y, boolean selected) {
+        int width = widgetWidth(id);
+        int height = widgetHeight();
+        int background = selected ? 0xE02B6688 : 0xB8121B2A;
+        graphics.fill(x + 2, y, x + width - 2, y + height, background);
+        graphics.fill(x, y + 2, x + width, y + height - 2, background);
+        graphics.fill(x + 4, y + 1, x + width - 4, y + 2, 0x66FFFFFF);
+        graphics.fill(x + 1, y + 4, x + 2, y + height - 4, 0x44FFFFFF);
+        graphics.fill(x + 4, y + height - 2, x + width - 4, y + height - 1, 0x4426C6F5);
+        var font = Minecraft.getInstance().font;
+        graphics.text(font, widgetLabel(id), x + 7, y + 8, 0xFF9DB8CC, false);
+        int valueX = x + 12 + font.width(widgetLabel(id));
+        graphics.text(font, value, valueX, y + 8, 0xFFFFFFFF, false);
     }
 
     private static void trim(Deque<Long> clicks, long now) {
