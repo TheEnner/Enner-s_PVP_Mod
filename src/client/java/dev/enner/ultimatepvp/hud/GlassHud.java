@@ -1,6 +1,7 @@
 package dev.enner.ultimatepvp.hud;
 
 import net.minecraft.client.Minecraft;
+import dev.enner.ultimatepvp.UltimatePvpClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
@@ -29,6 +30,8 @@ public final class GlassHud {
     private static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
+        var config = UltimatePvpClient.config();
+        if (config == null || !config.getBoolean("hud.enabled", true)) return;
 
         long now = System.currentTimeMillis();
         long window = client.getWindow().handle();
@@ -57,17 +60,25 @@ public final class GlassHud {
 
         var font = client.font;
         graphics.text(font, "ULTIMATE  /  PVP", x + 10, y + 8, 0xFFEAF7FF, false);
-        graphics.text(font, "FPS", x + 10, y + 25, 0xFF8FA9BD, false);
-        graphics.text(font, Integer.toString(client.getFps()), x + 38, y + 25, 0xFFFFFFFF, false);
+        if (config.getBoolean("hud.fps.enabled", true)) {
+            graphics.text(font, "FPS", x + 10, y + 25, 0xFF8FA9BD, false);
+            graphics.text(font, Integer.toString(client.getFps()), x + 38, y + 25, 0xFFFFFFFF, false);
+        }
 
-        graphics.text(font, "CPS", x + 104, y + 25, 0xFF8FA9BD, false);
-        graphics.text(font, LEFT_CLICKS.size() + " | " + RIGHT_CLICKS.size(), x + 132, y + 25, 0xFFFFFFFF, false);
+        if (config.getBoolean("hud.cps.enabled", true)) {
+            graphics.text(font, "CPS", x + 104, y + 25, 0xFF8FA9BD, false);
+            graphics.text(font, LEFT_CLICKS.size() + " | " + RIGHT_CLICKS.size(), x + 132, y + 25, 0xFFFFFFFF, false);
+        }
 
-        graphics.text(font, "PING", x + 10, y + 43, 0xFF8FA9BD, false);
-        graphics.text(font, ping(client), x + 42, y + 43, 0xFFFFFFFF, false);
+        if (config.getBoolean("hud.ping.enabled", true)) {
+            graphics.text(font, "PING", x + 10, y + 43, 0xFF8FA9BD, false);
+            graphics.text(font, ping(client), x + 42, y + 43, 0xFFFFFFFF, false);
+        }
 
-        graphics.text(font, "XYZ", x + 104, y + 43, 0xFF8FA9BD, false);
-        graphics.text(font, coordinates(client.player), x + 132, y + 43, 0xFFFFFFFF, false);
+        if (config.getBoolean("hud.coordinates.enabled", true)) {
+            graphics.text(font, "XYZ", x + 104, y + 43, 0xFF8FA9BD, false);
+            graphics.text(font, coordinates(client.player), x + 132, y + 43, 0xFFFFFFFF, false);
+        }
     }
 
     private static void trim(Deque<Long> clicks, long now) {
