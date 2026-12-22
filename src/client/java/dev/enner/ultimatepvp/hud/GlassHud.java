@@ -57,16 +57,16 @@ public final class GlassHud {
 
         var font = client.font;
         graphics.text(font, "ULTIMATE  /  PVP", x + 10, y + 8, 0xFFEAF7FF, false);
-        graphics.text(font, "FPS", x + 10, y + 25, 0xFF8FA9BD);
+        graphics.text(font, "FPS", x + 10, y + 25, 0xFF8FA9BD, false);
         graphics.text(font, Integer.toString(client.getFps()), x + 38, y + 25, 0xFFFFFFFF, false);
 
-        graphics.text(font, "CPS", x + 104, y + 25, 0xFF8FA9BD);
+        graphics.text(font, "CPS", x + 104, y + 25, 0xFF8FA9BD, false);
         graphics.text(font, LEFT_CLICKS.size() + " | " + RIGHT_CLICKS.size(), x + 132, y + 25, 0xFFFFFFFF, false);
 
-        graphics.text(font, "PING", x + 10, y + 43, 0xFF8FA9BD);
+        graphics.text(font, "PING", x + 10, y + 43, 0xFF8FA9BD, false);
         graphics.text(font, ping(client), x + 42, y + 43, 0xFFFFFFFF, false);
 
-        graphics.text(font, "XYZ", x + 104, y + 43, 0xFF8FA9BD);
+        graphics.text(font, "XYZ", x + 104, y + 43, 0xFF8FA9BD, false);
         graphics.text(font, coordinates(client.player), x + 132, y + 43, 0xFFFFFFFF, false);
     }
 
