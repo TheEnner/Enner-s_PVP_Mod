@@ -74,6 +74,10 @@ public final class ClientConfig {
         save();
     }
 
+    public void setIntTransient(String key, int value) {
+        values.setProperty(key, Integer.toString(value));
+    }
+
     public void setString(String key, String value) {
         values.setProperty(key, value);
         save();
