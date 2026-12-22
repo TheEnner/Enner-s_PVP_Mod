@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -17,6 +18,8 @@ public final class GlassHud {
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static final List<String> WIDGETS = List.of("fps", "cps", "ping", "coordinates");
+    private static boolean wasLeftDown;
+    private static boolean wasRightDown;
 
     private GlassHud() {}
 
@@ -45,9 +48,13 @@ public final class GlassHud {
 
     private static void updateClicks(long now) {
         Minecraft client = Minecraft.getInstance();
-        if (client.getConnection() == null) return;
-        // Click counts are sampled from the active input state in the HUD callback.
-        // The queues are trimmed here so the displayed count is a rolling one-second CPS.
+        long window = client.getWindow().handle();
+        boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
+        boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
+        if (leftDown && !wasLeftDown) LEFT_CLICKS.addLast(now);
+        if (rightDown && !wasRightDown) RIGHT_CLICKS.addLast(now);
+        wasLeftDown = leftDown;
+        wasRightDown = rightDown;
         trim(LEFT_CLICKS, now);
         trim(RIGHT_CLICKS, now);
     }
