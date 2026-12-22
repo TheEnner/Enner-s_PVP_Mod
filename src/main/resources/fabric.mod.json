@@ -4,12 +4,21 @@
   "version": "${version}",
   "name": "Ultimate PvP Client",
   "description": "A modular, compatibility-first PvP HUD and client utility mod.",
-  "authors": ["TheEnner"],
-  "contact": { "sources": "https://github.com/TheEnner/Enner-s_PVP_Mod" },
+  "authors": [
+    "TheEnner"
+  ],
+  "contact": {
+    "sources": "https://github.com/TheEnner/Enner-s_PVP_Mod"
+  },
   "license": "All-Rights-Reserved",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.enner.ultimatepvp.UltimatePvpClient"]
+    "client": [
+      "dev.enner.ultimatepvp.UltimatePvpClient"
+    ],
+    "modmenu": [
+      "dev.enner.ultimatepvp.compat.ModMenuIntegration"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.19.5",
