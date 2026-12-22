@@ -15,24 +15,30 @@ public final class HudConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        int buttonWidth = 220;
+        int buttonWidth = 230;
         int left = (this.width - buttonWidth) / 2;
-        int top = this.height / 4;
+        int top = Math.max(12, (this.height - 310) / 2);
+        int row = 24;
 
         addToggle(left, top, "HUD", "hud.enabled");
-        addToggle(left, top + 26, "FPS", "hud.fps.enabled");
-        addToggle(left, top + 52, "CPS", "hud.cps.enabled");
-        addToggle(left, top + 78, "Ping", "hud.ping.enabled");
-        addToggle(left, top + 104, "Coordinates", "hud.coordinates.enabled");
-        addToggle(left, top + 130, "Target HUD", "hud.target.enabled");
+        addToggle(left, top + row, "FPS", "hud.fps.enabled");
+        addToggle(left, top + row * 2, "CPS", "hud.cps.enabled");
+        addToggle(left, top + row * 3, "Ping", "hud.ping.enabled");
+        addToggle(left, top + row * 4, "Coordinates", "hud.coordinates.enabled");
+        addToggle(left, top + row * 5, "Target HUD", "hud.target.enabled");
+
+        addCycle(left, top + row * 6, "Glass opacity", "hud.opacity", 35, 95, 10, "%");
+        addCycle(left, top + row * 7, "Corner radius", "hud.radius", 0, 12, 2, " px");
+        addCycle(left, top + row * 8, "Widget width", "hud.width", 80, 140, 10, "%");
+        addCycle(left, top + row * 9, "Glass tint", "hud.tint", 0, 1, 1, "");
 
         addRenderableWidget(Button.builder(Component.literal("Edit HUD Layout"), button ->
                 this.minecraft.gui.setScreen(new HudEditScreen(this))
-        ).bounds(left, top + 166, buttonWidth, 20).build());
+        ).bounds(left, top + row * 10, buttonWidth, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button ->
                 this.minecraft.gui.setScreen(parent)
-        ).bounds(left, top + 192, buttonWidth, 20).build());
+        ).bounds(left, top + row * 11, buttonWidth, 20).build());
     }
 
     private void addToggle(int x, int y, String label, String key) {
@@ -41,7 +47,32 @@ public final class HudConfigScreen extends Screen {
             boolean next = !UltimatePvpClient.config().getBoolean(key, true);
             UltimatePvpClient.config().setBoolean(key, next);
             button.setMessage(toggleText(label, next));
-        }).bounds(x, y, 220, 20).build());
+        }).bounds(x, y, 230, 20).build());
+    }
+
+    private void addCycle(int x, int y, String label, String key, int min, int max, int step, String suffix) {
+        int current = UltimatePvpClient.config().getInt(key, defaultValue(key));
+        addRenderableWidget(Button.builder(cycleText(label, current, key, suffix), button -> {
+            int next = UltimatePvpClient.config().getInt(key, defaultValue(key)) + step;
+            if (next > max) next = min;
+            UltimatePvpClient.config().setInt(key, next);
+            button.setMessage(cycleText(label, next, key, suffix));
+        }).bounds(x, y, 230, 20).build());
+    }
+
+    private static int defaultValue(String key) {
+        return switch (key) {
+            case "hud.opacity" -> 68;
+            case "hud.radius" -> 7;
+            case "hud.width" -> 100;
+            case "hud.tint" -> 0;
+            default -> 0;
+        };
+    }
+
+    private static Component cycleText(String label, int value, String key, String suffix) {
+        String shown = key.equals("hud.tint") ? (value == 0 ? "Pure white" : "Warm milk") : value + suffix;
+        return Component.literal(label + ": " + shown);
     }
 
     private static Component toggleText(String label, boolean enabled) {
