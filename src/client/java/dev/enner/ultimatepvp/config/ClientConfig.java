@@ -33,6 +33,7 @@ public final class ClientConfig {
         config.values.putIfAbsent("hud.cps.enabled", "true");
         config.values.putIfAbsent("hud.ping.enabled", "true");
         config.values.putIfAbsent("hud.coordinates.enabled", "true");
+        config.values.putIfAbsent("hud.target.enabled", "true");
         config.values.putIfAbsent("hud.fps.x", "8");
         config.values.putIfAbsent("hud.fps.y", "8");
         config.values.putIfAbsent("hud.cps.x", "8");
@@ -41,6 +42,8 @@ public final class ClientConfig {
         config.values.putIfAbsent("hud.ping.y", "76");
         config.values.putIfAbsent("hud.coordinates.x", "8");
         config.values.putIfAbsent("hud.coordinates.y", "110");
+        config.values.putIfAbsent("hud.target.x", "8");
+        config.values.putIfAbsent("hud.target.y", "144");
         config.save();
         return config;
     }
